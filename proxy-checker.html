@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Proxy Checker{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Proxy Checker</h1>
+      <p class="page-sub">Validate HTTP/SOCKS proxies for latency and availability</p>
+    </div>
+    <span class="badge badge-starter">STARTER</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start;">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="padding:24px;">
+        <div class="form-label" style="margin-bottom:8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;">Proxy List</div>
+        <textarea id="proxyInput" class="form-input" rows="10"
+          style="font-family:var(--mono);font-size:.8rem;resize:vertical;"
+          placeholder="ip:port&#10;ip:port:user:pass&#10;..."></textarea>
+      </div>
+      <div class="card" style="padding:24px;">
+        <div class="form-group" style="margin:0 0 16px;">
+          <label class="form-label">Protocol</label>
+          <select id="protocol" class="form-input">
+            <option value="http">HTTP</option>
+            <option value="https">HTTPS</option>
+            <option value="socks4">SOCKS4</option>
+            <option value="socks5">SOCKS5</option>
+          </select>
+        </div>
+        <button id="startProxy" class="btn btn-primary btn-block">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Check Proxies
+        </button>
+      </div>
+      <div class="card" style="padding:20px 24px;">
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#52525b;margin-bottom:14px;">Results</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="mini-stat">
+            <span class="mini-stat-val line-valid" id="statAlive">0</span>
+            <span class="mini-stat-label">Alive</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val line-invalid" id="statDead">0</span>
+            <span class="mini-stat-label">Dead</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="terminal-topbar">
+          <div class="terminal-dots">
+            <span style="background:#3f3f46;"></span>
+            <span style="background:#3f3f46;"></span>
+            <span style="background:#3f3f46;"></span>
+          </div>
+          <span style="font-size:.75rem;color:#52525b;font-family:var(--mono);">proxy-checker — output</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="proxyProgress" style="width:0%"></div>
+        </div>
+        <div class="terminal" id="proxyTerminal" style="height:480px;">
+          <div class="line-info">[00:00:00] Ready — paste proxies and press Check</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="proxyForm" style="display:none;"></div>
+{% endblock %}

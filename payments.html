@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Admin — Payments{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Payment Requests</h1>
+      <p class="page-sub">Review and approve coin purchase requests</p>
+    </div>
+    <a href="{{ url_for('admin_panel') }}" class="btn btn-ghost btn-sm">← Admin Panel</a>
+  </div>
+
+  {% if requests %}
+  <div style="display:flex;flex-direction:column;gap:14px;">
+    {% for req in requests %}
+    <div class="card" style="padding:20px 24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:38px;height:38px;border-radius:10px;background:#0d0d10;border:1px solid #1e1e28;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#fff;">{{ req.username[0].upper() }}</div>
+          <div>
+            <div style="font-weight:700;color:#fff;font-size:.9rem;">{{ req.username }}</div>
+            <div style="font-size:.78rem;color:#71717a;margin-top:2px;">{{ req.package_name }} — ◈{{ req.coins_requested }} coins</div>
+            <div style="font-size:.75rem;color:#3f3f46;margin-top:2px;">Ref: {{ req.reference_code or '—' }} &nbsp;·&nbsp; {{ req.created_at[:16].replace('T',' ') }}</div>
+            {% if req.notes %}<div style="font-size:.78rem;color:#52525b;margin-top:4px;">Notes: {{ req.notes }}</div>{% endif %}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge badge-{{ req.status }}">{{ req.status }}</span>
+          {% if req.status == 'pending' %}
+          <form method="POST" action="{{ url_for('admin_approve_payment', req_id=req.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-success btn-sm">✔ Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('admin_reject_payment', req_id=req.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Reject this request?')">✗ Reject</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state card" style="margin-top:40px;">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:48px;height:48px;color:#3f3f46;margin-bottom:14px;"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>
+    <div style="color:#a1a1aa;font-weight:600;">No payment requests</div>
+    <div style="font-size:.8rem;color:#52525b;margin-top:6px;">All clear — no pending coin requests right now.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Account Generator{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Account Generator</h1>
+      <p class="page-sub">Generate randomized account credential lists for testing</p>
+    </div>
+    <span class="badge badge-vip">DEV VIP</span>
+  </div>
+
+  <div style="max-width:720px;">
+    <div class="card" style="padding:28px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px;">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Count</label>
+          <input type="number" id="genCount" class="form-input" value="100" min="1" max="10000">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Username Format</label>
+          <select id="genUserFormat" class="form-input">
+            <option value="word+num">word+num</option>
+            <option value="adj+noun">adj+noun</option>
+            <option value="random">random</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Password Length</label>
+          <input type="number" id="genPassLen" class="form-input" value="10" min="6" max="32">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Domain <span style="color:#52525b;">(optional)</span></label>
+        <input type="text" id="genDomain" class="form-input form-input-mono" placeholder="e.g. gmail.com (leave blank for no email)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Output Format</label>
+        <div style="display:flex;gap:12px;">
+          <label class="radio-opt"><input type="radio" name="genFmt" value="user:pass" checked> user:pass</label>
+          <label class="radio-opt"><input type="radio" name="genFmt" value="email:pass"> email:pass</label>
+          <label class="radio-opt"><input type="radio" name="genFmt" value="user:email:pass"> user:email:pass</label>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button id="genBtn" class="btn btn-primary">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Generate
+        </button>
+        <button class="btn btn-ghost btn-xs" data-copy="#genOutput">Copy All</button>
+        <button class="btn btn-ghost btn-xs" onclick="downloadGen()">Download .txt</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;padding:0;overflow:hidden;">
+      <div class="terminal-topbar">
+        <div class="terminal-dots"><span style="background:#3f3f46;"></span><span style="background:#3f3f46;"></span><span style="background:#3f3f46;"></span></div>
+        <span style="font-size:.75rem;color:#52525b;font-family:var(--mono);">account-gen — output</span>
+        <span id="genStats" style="font-size:.75rem;color:#a1a1aa;font-family:var(--mono);"></span>
+      </div>
+      <textarea id="genOutput" class="form-input" rows="14"
+        style="font-family:var(--mono);font-size:.8rem;border:none;border-radius:0;background:#050507;resize:vertical;"
+        readonly placeholder="Generated accounts will appear here…"></textarea>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+const WORDS  = ['alpha','bravo','delta','echo','ghost','hawk','kilo','nova','omega','prime','razor','sigma','titan','venom','zero','cyber','dark','flux','grid','neon','pixel','quantum','rogue','storm','ultra','vector','warp','xenon','yield','zeta'];
+const ADJS   = ['dark','fast','cool','wild','bold','neon','cold','hot','hard','soft','red','blue','gray'];
+const NOUNS  = ['wolf','hawk','fox','bear','tiger','shark','raven','lynx','cobra','viper','eagle','falcon'];
+const CHARS  = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$';
+
+function randStr(len, chars) {
+  let s = '';
+  for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function genUser(fmt) {
+  if (fmt === 'word+num') return WORDS[Math.floor(Math.random()*WORDS.length)] + Math.floor(Math.random()*9999);
+  if (fmt === 'adj+noun') return ADJS[Math.floor(Math.random()*ADJS.length)] + NOUNS[Math.floor(Math.random()*NOUNS.length)] + Math.floor(Math.random()*999);
+  return randStr(8, 'abcdefghijklmnopqrstuvwxyz') + Math.floor(Math.random()*999);
+}
+
+document.getElementById('genBtn')?.addEventListener('click', () => {
+  const count   = parseInt(document.getElementById('genCount')?.value) || 100;
+  const userFmt = document.getElementById('genUserFormat')?.value;
+  const passLen = parseInt(document.getElementById('genPassLen')?.value) || 10;
+  const domain  = document.getElementById('genDomain')?.value?.trim();
+  const fmt     = document.querySelector('input[name="genFmt"]:checked')?.value || 'user:pass';
+  const lines   = [];
+
+  for (let i = 0; i < Math.min(count, 10000); i++) {
+    const user = genUser(userFmt);
+    const pass = randStr(passLen, CHARS);
+    const email = domain ? `${user}@${domain}` : '';
+    if      (fmt === 'user:pass')       lines.push(`${user}:${pass}`);
+    else if (fmt === 'email:pass')      lines.push(`${email || user}:${pass}`);
+    else if (fmt === 'user:email:pass') lines.push(`${user}:${email || user+'@gen.local'}:${pass}`);
+  }
+
+  document.getElementById('genOutput').value = lines.join('\n');
+  document.getElementById('genStats').textContent = `${lines.length} accounts`;
+});
+
+function downloadGen() {
+  const val = document.getElementById('genOutput')?.value;
+  if (!val) return;
+  const blob = new Blob([val], {type:'text/plain'});
+  const a = Object.assign(document.createElement('a'), {href:URL.createObjectURL(blob),download:'accounts.txt'});
+  a.click();
+}
+</script>
+{% endblock %}
+{% endblock %}

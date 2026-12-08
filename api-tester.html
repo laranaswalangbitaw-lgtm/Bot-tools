@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}API Tester{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">API Tester</h1>
+      <p class="page-sub">Send HTTP requests to any endpoint and inspect responses</p>
+    </div>
+    <span class="badge badge-vip">DEV VIP</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+    {# Request Panel #}
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="padding:20px 24px;">
+        <div class="form-label" style="margin-bottom:8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;">Request</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <select id="apiMethod" class="form-input" style="width:110px;">
+            <option>GET</option>
+            <option>POST</option>
+            <option>PUT</option>
+            <option>PATCH</option>
+            <option>DELETE</option>
+            <option>HEAD</option>
+          </select>
+          <input type="text" id="apiUrl" class="form-input form-input-mono" placeholder="https://api.example.com/endpoint" style="flex:1;">
+        </div>
+
+        <div class="form-label" style="margin-bottom:6px;font-size:.78rem;color:#71717a;">Headers (JSON)</div>
+        <textarea id="apiHeaders" class="form-input" rows="3" style="font-family:var(--mono);font-size:.8rem;resize:vertical;"
+          placeholder='{"Authorization": "Bearer token", "Content-Type": "application/json"}'></textarea>
+
+        <div class="form-label" style="margin-top:12px;margin-bottom:6px;font-size:.78rem;color:#71717a;">Body (JSON/text)</div>
+        <textarea id="apiBody" class="form-input" rows="5" style="font-family:var(--mono);font-size:.8rem;resize:vertical;"
+          placeholder='{"key": "value"}'></textarea>
+
+        <button id="sendApi" class="btn btn-primary btn-block" style="margin-top:14px;">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Send Request
+        </button>
+      </div>
+    </div>
+
+    {# Response Panel #}
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="terminal-topbar">
+          <div class="terminal-dots"><span style="background:#3f3f46;"></span><span style="background:#3f3f46;"></span><span style="background:#3f3f46;"></span></div>
+          <span style="font-size:.75rem;color:#52525b;font-family:var(--mono);">response</span>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <span id="apiStatus" style="font-size:.75rem;font-family:var(--mono);"></span>
+            <span id="apiTime" style="font-size:.75rem;font-family:var(--mono);color:#71717a;"></span>
+          </div>
+        </div>
+        <div style="border-bottom:1px solid #1e1e28;" id="apiRespHeadersWrap" style="display:none;">
+          <div style="padding:10px 16px;font-size:.75rem;color:#52525b;font-family:var(--mono);cursor:pointer;" id="toggleHeaders" onclick="document.getElementById('apiRespHeaders').style.display=document.getElementById('apiRespHeaders').style.display==='none'?'':'none';">
+            ▶ Response Headers
+          </div>
+          <pre id="apiRespHeaders" style="display:none;padding:10px 16px;font-size:.75rem;color:#71717a;font-family:var(--mono);margin:0;white-space:pre-wrap;"></pre>
+        </div>
+        <pre id="apiRespBody" style="padding:16px;font-family:var(--mono);font-size:.8rem;line-height:1.7;color:#a1a1aa;margin:0;white-space:pre-wrap;overflow:auto;min-height:300px;max-height:480px;">Response will appear here…</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+document.getElementById('sendApi')?.addEventListener('click', async () => {
+  const btn    = document.getElementById('sendApi');
+  const method = document.getElementById('apiMethod')?.value;
+  const url    = document.getElementById('apiUrl')?.value?.trim();
+  const hdrsRaw= document.getElementById('apiHeaders')?.value?.trim();
+  const body   = document.getElementById('apiBody')?.value?.trim();
+  const respEl = document.getElementById('apiRespBody');
+  const statEl = document.getElementById('apiStatus');
+  const timeEl = document.getElementById('apiTime');
+
+  if (!url) { showAlert('Enter a URL first.', 'error'); return; }
+  setLoading(btn, true, 'Sending…');
+  respEl.textContent = 'Waiting for response…';
+  statEl.textContent = '';
+  timeEl.textContent = '';
+
+  let headers = {};
+  if (hdrsRaw) {
+    try { headers = JSON.parse(hdrsRaw); } catch(e) { showAlert('Headers must be valid JSON.', 'error'); setLoading(btn, false, 'Send Request'); return; }
+  }
+
+  const start = Date.now();
+  try {
+    const res = await fetch('/api/request-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ method, url, headers, body: body || undefined })
+    });
+    const data = await res.json();
+    const ms = Date.now() - start;
+
+    statEl.textContent = `${data.status || res.status}`;
+    statEl.style.color = data.status >= 400 ? '#ef4444' : '#22c55e';
+    timeEl.textContent = `${ms}ms`;
+
+    if (data.response_headers) {
+      document.getElementById('apiRespHeaders').textContent = JSON.stringify(data.response_headers, null, 2);
+      document.getElementById('apiRespHeadersWrap').style.display = '';
+    }
+
+    try {
+      respEl.textContent = JSON.stringify(JSON.parse(data.body), null, 2);
+    } catch {
+      respEl.textContent = data.body || '(empty response)';
+    }
+  } catch(e) {
+    respEl.textContent = 'Error: ' + e.message;
+    statEl.textContent = 'ERROR';
+    statEl.style.color = '#ef4444';
+  } finally {
+    setLoading(btn, false, 'Send Request');
+  }
+});
+</script>
+{% endblock %}
+{% endblock %}

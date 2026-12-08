@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Proxy Scraper{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Proxy Scraper</h1>
+      <p class="page-sub">Scrape fresh proxies from public sources via backend</p>
+    </div>
+    <span class="badge badge-professional">PROFESSIONAL</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start;">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="padding:24px;">
+        <div class="form-group">
+          <label class="form-label">Protocol Filter</label>
+          <select id="scrapeProtocol" class="form-input">
+            <option value="all">All types</option>
+            <option value="http">HTTP</option>
+            <option value="socks4">SOCKS4</option>
+            <option value="socks5">SOCKS5</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Country Filter</label>
+          <input type="text" id="scrapeCountry" class="form-input" placeholder="e.g. PH, SG, US (or leave empty)">
+        </div>
+        <button id="startScrape" class="btn btn-primary btn-block">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Start Scraping
+        </button>
+      </div>
+      <div class="card" style="padding:20px 24px;">
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#52525b;margin-bottom:14px;">Results</div>
+        <div class="mini-stat" style="display:block;">
+          <span class="mini-stat-val" id="scrapeCount" style="display:block;font-size:1.8rem;font-weight:800;color:#fff;font-family:var(--mono);">0</span>
+          <span class="mini-stat-label">Proxies Found</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="terminal-topbar">
+          <div class="terminal-dots"><span style="background:#3f3f46;"></span><span style="background:#3f3f46;"></span><span style="background:#3f3f46;"></span></div>
+          <span style="font-size:.75rem;color:#52525b;font-family:var(--mono);">proxy-scraper — output</span>
+          <button class="btn btn-ghost btn-xs" onclick="copyScraped()">Copy All</button>
+        </div>
+        <div class="terminal" id="scrapeTerminal" style="height:400px;">
+          <div class="line-info">[00:00:00] Ready — select options and press Start Scraping</div>
+        </div>
+        <div style="padding:12px 16px;border-top:1px solid #1e1e28;">
+          <textarea id="scrapeOutput" class="form-input" rows="4"
+            style="font-family:var(--mono);font-size:.78rem;resize:vertical;" readonly placeholder="Scraped proxies will appear here…"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+const scrapeTerminal = document.getElementById('scrapeTerminal');
+function scrapLog(type, msg) {
+  if (!scrapeTerminal) return;
+  const line = document.createElement('div');
+  line.className = `line-${type}`;
+  line.textContent = `[${timestamp()}] ${msg}`;
+  scrapeTerminal.appendChild(line);
+  scrapeTerminal.scrollTop = scrapeTerminal.scrollHeight;
+}
+
+document.getElementById('startScrape')?.addEventListener('click', async () => {
+  const btn = document.getElementById('startScrape');
+  setLoading(btn, true, 'Scraping…');
+  scrapLog('info', 'Initiating proxy scrape from public sources…');
+
+  try {
+    const res = await apiFetch('/api/proxy/scrape', {
+      method: 'POST',
+      body: JSON.stringify({
+        protocol: document.getElementById('scrapeProtocol')?.value,
+        country: document.getElementById('scrapeCountry')?.value?.trim()
+      })
+    });
+
+    if (res.proxies && res.proxies.length) {
+      document.getElementById('scrapeCount').textContent = res.proxies.length;
+      document.getElementById('scrapeOutput').value = res.proxies.join('\n');
+      res.proxies.slice(0,20).forEach(p => scrapLog('valid', '✔ ' + p));
+      if (res.proxies.length > 20) scrapLog('info', `... and ${res.proxies.length - 20} more`);
+      scrapLog('info', `✔ Done — ${res.proxies.length} proxies found`);
+    } else {
+      scrapLog('warn', 'No proxies found — try different filters');
+    }
+  } catch(e) {
+    scrapLog('warn', 'Error: ' + e.message);
+  } finally {
+    setLoading(btn, false, 'Start Scraping');
+  }
+});
+
+function copyScraped() {
+  const out = document.getElementById('scrapeOutput');
+  if (!out?.value) return;
+  navigator.clipboard.writeText(out.value);
+}
+</script>
+{% endblock %}
+{% endblock %}

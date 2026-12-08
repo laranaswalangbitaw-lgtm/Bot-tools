@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}CODM Info{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">CODM Info</h1>
+      <p class="page-sub">Call of Duty Mobile account info lookup via Garena API</p>
+    </div>
+    <span class="badge badge-professional">PROFESSIONAL</span>
+  </div>
+
+  <div style="max-width:720px;">
+    <div class="card" style="padding:28px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Username</label>
+          <input type="text" id="codmUser" class="form-input form-input-mono" placeholder="Garena username">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Password</label>
+          <input type="password" id="codmPass" class="form-input form-input-mono" placeholder="Password">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Region</label>
+        <select id="codmRegion" class="form-input">
+          <option value="ph">Philippines</option>
+          <option value="sg">Singapore</option>
+          <option value="id">Indonesia</option>
+          <option value="th">Thailand</option>
+          <option value="tw">Taiwan</option>
+        </select>
+      </div>
+      <button id="codmCheck" class="btn btn-primary">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        Fetch Info
+      </button>
+    </div>
+
+    <div id="codmResult" class="card" style="margin-top:16px;padding:24px;display:none;">
+      <div class="terminal" id="codmTerminal" style="height:200px;"></div>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+document.getElementById('codmCheck')?.addEventListener('click', async () => {
+  const btn  = document.getElementById('codmCheck');
+  const user = document.getElementById('codmUser')?.value?.trim();
+  const pass = document.getElementById('codmPass')?.value?.trim();
+  const region = document.getElementById('codmRegion')?.value;
+  if (!user || !pass) { showAlert('Enter username and password.', 'error'); return; }
+
+  setLoading(btn, true, 'Fetching…');
+  const resultCard = document.getElementById('codmResult');
+  const terminal   = document.getElementById('codmTerminal');
+  resultCard.style.display = '';
+  terminal.innerHTML = `<div class="line-info">[${timestamp()}] Connecting to Garena CODM API…</div>`;
+
+  try {
+    const res = await apiFetch('/api/checker/garena', {
+      method: 'POST',
+      body: JSON.stringify({ combo: `${user}:${pass}`, threads: 1, region })
+    });
+    terminal.innerHTML += `<div class="line-info">[${timestamp()}] Job #${res.job_id} started…</div>`;
+
+    const poll = setInterval(async () => {
+      const job = await apiFetch(`/api/checker/job/${res.job_id}`);
+      if (job.results?.results?.length) {
+        const r = job.results.results[0];
+        clearInterval(poll);
+        setLoading(btn, false, 'Fetch Info');
+        if (r.status === 'valid') {
+          terminal.innerHTML += `<div class="line-valid">[${timestamp()}] ✔ Account valid!</div>`;
+          terminal.innerHTML += `<div class="line-info">[${timestamp()}] UID: ${r.uid || 'N/A'}</div>`;
+          terminal.innerHTML += `<div class="line-info">[${timestamp()}] Account: ${r.account || user}</div>`;
+        } else {
+          terminal.innerHTML += `<div class="line-invalid">[${timestamp()}] ✖ ${r.reason || 'Invalid account'}</div>`;
+        }
+      }
+      if (job.status === 'done' || job.status === 'error') clearInterval(poll);
+    }, 1500);
+  } catch(e) {
+    terminal.innerHTML += `<div class="line-warn">[${timestamp()}] Error: ${e.message}</div>`;
+    setLoading(btn, false, 'Fetch Info');
+  }
+});
+</script>
+{% endblock %}
+{% endblock %}

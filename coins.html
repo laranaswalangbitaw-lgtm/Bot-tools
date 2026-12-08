@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Buy Coins{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Buy Coins</h1>
+      <p class="page-sub">Purchase coins to unlock plans and access tools.</p>
+    </div>
+    <div class="coin-chip-lg">◈{{ user.coins }}</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+
+    {# ── Coin Packages ─────────────────────────────────────────── #}
+    <div>
+      <div class="section-title" style="margin-bottom:20px;">Coin Packages</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        {% for pkg in packages %}
+        <div class="coin-pkg">
+          <div class="coin-pkg-info">
+            <div class="coin-pkg-amount">◈{{ pkg.coins }}</div>
+            <div class="coin-pkg-name">{{ pkg.name }}</div>
+            <div class="coin-pkg-price">{{ pkg.price_label }}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="selectPackage('{{ pkg.id }}','{{ pkg.name }}','{{ pkg.coins }}','{{ pkg.price_label }}')">Select</button>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="card" style="margin-top:24px;padding:20px 24px;border-color:#1e1e28;">
+        <div style="font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;margin-bottom:12px;">How to Pay</div>
+        <ol style="color:#71717a;font-size:.85rem;line-height:1.9;margin:0;padding-left:18px;">
+          <li>Select a coin package above</li>
+          <li>Fill in your transaction reference</li>
+          <li>Submit the coin request</li>
+          <li>DM the admin with proof of payment</li>
+          <li>Admin approves — coins added instantly</li>
+        </ol>
+      </div>
+    </div>
+
+    {# ── Request Form ──────────────────────────────────────────── #}
+    <div>
+      <div class="section-title" style="margin-bottom:20px;">Submit Request</div>
+      <div class="card" style="padding:28px;">
+        <form method="POST" action="{{ url_for('coins_request') }}" id="coinRequestForm">
+          <div class="form-group">
+            <label class="form-label">Package</label>
+            <select name="package_id" id="packageSelect" class="form-input" required>
+              <option value="">— select a package —</option>
+              {% for pkg in packages %}
+              <option value="{{ pkg.id }}">{{ pkg.name }} — ◈{{ pkg.coins }} ({{ pkg.price_label }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Transaction Reference</label>
+            <input type="text" name="reference" class="form-input" placeholder="GCash ref, receipt number, etc." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes <span style="color:#52525b;">(optional)</span></label>
+            <textarea name="notes" class="form-input" rows="3" placeholder="Any additional info for the admin…" style="resize:vertical;"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Submit Coin Request</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# ── Request History ─────────────────────────────────────────── #}
+  {% if payment_requests %}
+  <div class="section-header" style="margin-top:40px;">
+    <h2 class="section-title">Request History</h2>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+      <thead>
+        <tr><th>Package</th><th>Coins</th><th>Reference</th><th>Status</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for req in payment_requests %}
+        <tr>
+          <td style="font-size:.85rem;">{{ req.package_name or '—' }}</td>
+          <td style="font-family:var(--mono);font-size:.85rem;">◈{{ req.coins_requested }}</td>
+          <td style="font-size:.8rem;color:#71717a;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ req.reference }}</td>
+          <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+          <td style="font-size:.8rem;color:#52525b;">{{ req.created_at[:10] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+{% block scripts %}
+<script>
+function selectPackage(id, name, coins, price) {
+  document.getElementById('packageSelect').value = id;
+  document.getElementById('coinRequestForm').scrollIntoView({behavior:'smooth'});
+}
+document.querySelectorAll('.coin-pkg').forEach(pkg => {
+  pkg.style.cursor = 'pointer';
+});
+</script>
+{% endblock %}
+{% endblock %}

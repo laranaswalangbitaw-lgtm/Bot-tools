@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Combo Cleaner{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Combo Cleaner</h1>
+      <p class="page-sub">Deduplicate, validate and normalize combo lists</p>
+    </div>
+    <span class="badge badge-starter">STARTER</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+    <div>
+      <div class="form-label" style="margin-bottom:8px;color:#a1a1aa;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;">Input Combo</div>
+      <textarea id="comboCleanInput" class="form-input" rows="20"
+        style="font-family:var(--mono);font-size:.8rem;resize:vertical;"
+        placeholder="Paste combos here (user:pass format)&#10;Duplicates and invalid lines will be removed."></textarea>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div class="form-label" style="color:#a1a1aa;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;">Cleaned Output</div>
+        <button class="btn btn-ghost btn-xs" data-copy="#comboCleanOutput">Copy</button>
+      </div>
+      <textarea id="comboCleanOutput" class="form-input" rows="20"
+        style="font-family:var(--mono);font-size:.8rem;resize:vertical;" readonly
+        placeholder="Cleaned combos will appear here…"></textarea>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-top:16px;">
+    <button id="cleanCombo" class="btn btn-primary">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M3 6h18M3 12h15M3 18h12"/></svg>
+      Clean & Deduplicate
+    </button>
+    <span id="cleanStats" style="font-size:.8rem;color:#71717a;font-family:var(--mono);"></span>
+  </div>
+
+  <div class="card" style="margin-top:24px;padding:20px 24px;">
+    <div style="font-size:.8rem;font-weight:600;color:#a1a1aa;margin-bottom:10px;">What this tool does</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+      <div style="font-size:.8rem;color:#71717a;">
+        <div style="color:#a1a1aa;font-weight:600;margin-bottom:4px;">✔ Deduplication</div>
+        Removes exact duplicate lines from your list automatically.
+      </div>
+      <div style="font-size:.8rem;color:#71717a;">
+        <div style="color:#a1a1aa;font-weight:600;margin-bottom:4px;">✔ Validation</div>
+        Removes lines that don't match the <code style="font-family:var(--mono);background:#0a0a0c;padding:1px 5px;border-radius:3px;">user:pass</code> format.
+      </div>
+      <div style="font-size:.8rem;color:#71717a;">
+        <div style="color:#a1a1aa;font-weight:600;margin-bottom:4px;">✔ Normalization</div>
+        Strips extra whitespace and standardizes line endings.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

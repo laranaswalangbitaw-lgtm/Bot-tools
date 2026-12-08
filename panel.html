@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Admin Panel</h1>
+      <p class="page-sub">Cosmic Tools V15 — backend control center</p>
+    </div>
+    <span class="badge badge-vip" style="background:#fff;color:#000;">ADMIN</span>
+  </div>
+
+  <div class="stat-row" style="margin-bottom:32px;">
+    <div class="stat-card">
+      <div class="stat-icon"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.total_users }}</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.pending_payments }}</div>
+        <div class="stat-label">Pending Payments</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.active_plans }}</div>
+        <div class="stat-label">Active Plans</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.total_jobs }}</div>
+        <div class="stat-label">Total Jobs Run</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+    {# Quick Links #}
+    <div class="card" style="padding:24px;">
+      <div style="font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;margin-bottom:16px;">Admin Actions</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <a href="{{ url_for('admin_users') }}" class="btn btn-ghost btn-sm btn-block" style="text-align:left;justify-content:flex-start;gap:10px;">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Manage Users
+        </a>
+        <a href="{{ url_for('admin_payments') }}" class="btn btn-ghost btn-sm btn-block" style="text-align:left;justify-content:flex-start;gap:10px;">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="width:16px;height:16px;"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>
+          Payment Requests
+          {% if stats.pending_payments > 0 %}
+          <span class="badge badge-warn" style="margin-left:auto;">{{ stats.pending_payments }} pending</span>
+          {% endif %}
+        </a>
+      </div>
+    </div>
+
+    {# Recent Registrations #}
+    <div class="card" style="padding:24px;">
+      <div style="font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;margin-bottom:16px;">Recent Registrations</div>
+      {% if recent_users %}
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        {% for u in recent_users %}
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:28px;height:28px;border-radius:6px;background:#0d0d10;border:1px solid #1e1e28;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;">{{ u.username[0].upper() }}</div>
+            <div>
+              <div style="font-size:.85rem;color:#a1a1aa;font-weight:600;">{{ u.username }}</div>
+              <div style="font-size:.75rem;color:#52525b;">{{ u.created_at[:10] }}</div>
+            </div>
+          </div>
+          <span class="badge badge-{{ u.plan }}">{{ u.plan }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="color:#52525b;font-size:.85rem;">No users yet</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}IP Lookup{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">IP Lookup</h1>
+      <p class="page-sub">Geolocation and ISP info for any public IP address</p>
+    </div>
+    <span class="badge badge-starter">STARTER</span>
+  </div>
+
+  <div style="max-width:720px;">
+    <div class="card" style="padding:24px;">
+      <div style="display:flex;gap:12px;align-items:flex-end;">
+        <div class="form-group" style="margin:0;flex:1;">
+          <label class="form-label">IP Address</label>
+          <input type="text" id="ipInput" class="form-input"
+            placeholder="e.g. 8.8.8.8 or 2001:4860:4860::8888"
+            style="font-family:var(--mono);">
+        </div>
+        <button id="lookupIP" class="btn btn-primary" style="white-space:nowrap;">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          Lookup
+        </button>
+      </div>
+    </div>
+
+    <div id="ipResult" style="margin-top:16px;"></div>
+
+    <div class="card" style="margin-top:16px;padding:20px 24px;">
+      <div style="font-size:.8rem;color:#52525b;">
+        Data provided by <a href="https://ipapi.co" target="_blank" style="color:#a1a1aa;">ipapi.co</a> — free tier, no API key needed. Results include country, region, city, ISP, timezone, and coordinates.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

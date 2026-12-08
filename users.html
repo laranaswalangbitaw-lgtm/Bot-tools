@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Admin — Users{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">User Management</h1>
+      <p class="page-sub">{{ users|length }} registered accounts</p>
+    </div>
+    <a href="{{ url_for('admin_panel') }}" class="btn btn-ghost btn-sm">← Admin Panel</a>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>User</th>
+          <th>Email</th>
+          <th>Plan</th>
+          <th>Coins</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td style="color:#3f3f46;font-size:.8rem;font-family:var(--mono);">{{ u.id }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:28px;height:28px;border-radius:6px;background:#0d0d10;border:1px solid #1e1e28;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;">{{ u.username[0].upper() }}</div>
+              <div>
+                <div style="font-size:.85rem;color:#fff;font-weight:600;">{{ u.username }}</div>
+                {% if u.is_admin %}<div style="font-size:.7rem;color:#a1a1aa;">ADMIN</div>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td style="font-size:.82rem;color:#71717a;">{{ u.email }}</td>
+          <td><span class="badge badge-{{ u.plan }}">{{ u.plan }}</span></td>
+          <td style="font-family:var(--mono);font-size:.85rem;color:#a1a1aa;">◈{{ u.coins }}</td>
+          <td style="font-size:.8rem;color:#52525b;">{{ u.created_at[:10] }}</td>
+          <td>
+            {% if not u.is_admin %}
+            <div style="display:flex;gap:6px;">
+              <a href="{{ url_for('admin_view_user', uid=u.id) }}" class="btn btn-ghost btn-xs">Edit</a>
+              <form method="POST" action="{{ url_for('admin_toggle_ban', uid=u.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-xs {% if u.is_banned %}btn-success{% else %}btn-danger{% endif %}">
+                  {{ 'Unban' if u.is_banned else 'Ban' }}
+                </button>
+              </form>
+            </div>
+            {% else %}
+            <span style="font-size:.75rem;color:#3f3f46;">protected</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

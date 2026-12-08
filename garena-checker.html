@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Garena Checker{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Garena Checker</h1>
+      <p class="page-sub">Multi-region Garena account validator via MSDK OAuth2</p>
+    </div>
+    <span class="badge badge-professional">PROFESSIONAL</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start;">
+    {# ── Controls ───────────────────────────────────────────── #}
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="padding:24px;">
+        <div class="form-label" style="margin-bottom:8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;">Combo List</div>
+        <textarea id="comboInput" class="form-input" rows="10"
+          style="font-family:var(--mono);font-size:.8rem;resize:vertical;"
+          placeholder="user:pass&#10;user2:pass2&#10;..."></textarea>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+          <span id="comboCount" style="font-size:.75rem;color:#52525b;">0 lines</span>
+          <button class="btn btn-ghost btn-xs" onclick="document.getElementById('comboInput').value='';updateComboCount();">Clear</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Region</label>
+            <select id="region" class="form-input">
+              <option value="">Auto</option>
+              <option value="ph">🇵🇭 PH</option>
+              <option value="sg">🇸🇬 SG</option>
+              <option value="id">🇮🇩 ID</option>
+              <option value="th">🇹🇭 TH</option>
+              <option value="tw">🇹🇼 TW</option>
+              <option value="vn">🇻🇳 VN</option>
+              <option value="my">🇲🇾 MY</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Threads</label>
+            <select id="threads" class="form-input">
+              <option value="3">3 — Safe</option>
+              <option value="5" selected>5 — Normal</option>
+              <option value="10">10 — Fast</option>
+              <option value="20">20 — Max</option>
+            </select>
+          </div>
+        </div>
+        <button id="startChecker" class="btn btn-primary btn-block" style="margin-top:16px;">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Start Checking
+        </button>
+      </div>
+
+      {# Stats #}
+      <div class="card" style="padding:20px 24px;">
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#52525b;margin-bottom:14px;">Stats</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="mini-stat">
+            <span class="mini-stat-val line-valid" id="statValid">0</span>
+            <span class="mini-stat-label">Valid</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val line-invalid" id="statInvalid">0</span>
+            <span class="mini-stat-label">Invalid</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="statClean">0</span>
+            <span class="mini-stat-label">Clean</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="statTotal">0/0</span>
+            <span class="mini-stat-label">Progress</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ── Terminal ───────────────────────────────────────────── #}
+    <div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="terminal-topbar">
+          <div class="terminal-dots">
+            <span style="background:#3f3f46;"></span>
+            <span style="background:#3f3f46;"></span>
+            <span style="background:#3f3f46;"></span>
+          </div>
+          <span style="font-size:.75rem;color:#52525b;font-family:var(--mono);">garena-checker — output</span>
+          <div style="display:flex;gap:8px;">
+            <span id="progressPct" style="font-size:.75rem;color:#a1a1aa;font-family:var(--mono);">0%</span>
+          </div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="terminal" id="terminal" style="height:480px;">
+          <div class="line-info">[{{ '%02d:%02d:%02d' | format(0,0,0) }}] Ready — paste combos and press Start</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;padding:16px 24px;">
+    <div style="font-size:.78rem;color:#52525b;">
+      <strong style="color:#a1a1aa;">Note:</strong>
+      This tool uses the Garena MSDK OAuth2 endpoint to validate accounts. Results are for informational purposes only.
+      Combo format: <code style="font-family:var(--mono);background:#0d0d10;padding:2px 6px;border-radius:4px;">username:password</code> or <code style="font-family:var(--mono);background:#0d0d10;padding:2px 6px;border-radius:4px;">email:password</code>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+// Combo counter
+const comboInput = document.getElementById('comboInput');
+comboInput?.addEventListener('input', updateComboCount);
+function updateComboCount() {
+  const lines = comboInput?.value.split('\n').filter(l=>l.includes(':')).length || 0;
+  document.getElementById('comboCount').textContent = lines + ' lines';
+}
+
+// Expose form id for cosmic.js
+document.getElementById('startChecker')?.closest('.card') ||
+document.getElementById('startChecker')?.setAttribute('data-checker','garena');
+</script>
+{% endblock %}
+{% endblock %}

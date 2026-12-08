@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Tool Locked{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div style="max-width:520px;margin:80px auto;text-align:center;">
+    <div style="display:inline-flex;align-items:center;justify-content:center;width:80px;height:80px;border-radius:20px;background:#0d0d10;border:1px solid #1e1e28;margin-bottom:28px;">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:36px;height:36px;color:#a1a1aa;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+    </div>
+    <h1 style="font-size:1.6rem;font-weight:800;color:#fff;margin-bottom:12px;">This tool is locked</h1>
+    <p style="color:#71717a;font-size:.9rem;line-height:1.7;margin-bottom:8px;">
+      <strong style="color:#a1a1aa;">{{ tool.name }}</strong> requires the
+      <strong style="color:#fff;">{{ tool.required_plan | capitalize }}</strong> plan to access.
+    </p>
+    <p style="color:#52525b;font-size:.85rem;margin-bottom:40px;">
+      Your current plan: <strong style="color:#a1a1aa;">{{ user.plan | capitalize }}</strong>
+    </p>
+    <div style="display:flex;gap:12px;justify-content:center;">
+      <a href="{{ url_for('plans_page') }}" class="btn btn-primary">View Plans</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Back to Dashboard</a>
+    </div>
+    <div style="margin-top:48px;padding-top:32px;border-top:1px solid #1e1e28;">
+      <div style="font-size:.78rem;color:#3f3f46;text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;">Plans at a glance</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left;">
+        <div style="padding:14px;background:#0d0d10;border-radius:8px;border:1px solid #1e1e28;">
+          <div style="font-size:.75rem;font-weight:700;color:#a1a1aa;text-transform:uppercase;letter-spacing:.06em;">Starter</div>
+          <div style="font-size:.75rem;color:#71717a;margin-top:6px;">Basic tools: hash, combo, email, proxy</div>
+        </div>
+        <div style="padding:14px;background:#0d0d10;border-radius:8px;border:1px solid #1e1e28;">
+          <div style="font-size:.75rem;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.06em;">Professional</div>
+          <div style="font-size:.75rem;color:#71717a;margin-top:6px;">Garena, CODM, FreeFire, scraper</div>
+        </div>
+        <div style="padding:14px;background:#0d0d10;border-radius:8px;border:1px solid #fff;border-width:1px;">
+          <div style="font-size:.75rem;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.06em;">Dev VIP</div>
+          <div style="font-size:.75rem;color:#71717a;margin-top:6px;">All tools + lifetime access</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

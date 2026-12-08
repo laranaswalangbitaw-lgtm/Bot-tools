@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Profile</h1>
+      <p class="page-sub">Account information and activity</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:28px;">
+    {# ── User Card ─────────────────────────────────────────────── #}
+    <div>
+      <div class="card" style="padding:32px;text-align:center;">
+        <div class="profile-avatar">{{ user.username[0].upper() }}</div>
+        <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-top:16px;">{{ user.username }}</div>
+        <div style="font-size:.8rem;color:#71717a;margin-top:4px;">{{ user.email }}</div>
+        <div style="margin-top:16px;">
+          <span class="badge badge-{{ user.plan }}">{{ user.plan | upper }}</span>
+        </div>
+        <div style="margin-top:24px;padding-top:24px;border-top:1px solid #1e1e28;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+            <span style="font-size:.8rem;color:#71717a;">Coins</span>
+            <span style="font-size:.85rem;font-weight:700;color:#fff;font-family:var(--mono);">◈{{ user.coins }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+            <span style="font-size:.8rem;color:#71717a;">Plan Expiry</span>
+            <span style="font-size:.8rem;color:#a1a1aa;">
+              {% if user.plan == 'vip' %}Lifetime
+              {% elif user.plan_expires_at %}{{ user.plan_expires_at[:10] }}
+              {% else %}—
+              {% endif %}
+            </span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:.8rem;color:#71717a;">Member since</span>
+            <span style="font-size:.8rem;color:#a1a1aa;">{{ user.created_at[:10] }}</span>
+          </div>
+        </div>
+        <div style="margin-top:24px;display:flex;flex-direction:column;gap:8px;">
+          <a href="{{ url_for('plans_page') }}" class="btn btn-primary btn-sm btn-block">Upgrade Plan</a>
+          <a href="{{ url_for('coins_page') }}" class="btn btn-ghost btn-sm btn-block">Buy Coins</a>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;padding:24px;">
+        <div style="font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;margin-bottom:16px;">Change Password</div>
+        <form method="POST" action="{{ url_for('change_password') }}">
+          <div class="form-group">
+            <label class="form-label">Current Password</label>
+            <input type="password" name="old_password" class="form-input form-input-sm" placeholder="Current password" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Password</label>
+            <input type="password" name="new_password" class="form-input form-input-sm" placeholder="New password" required>
+          </div>
+          <button type="submit" class="btn btn-ghost btn-sm btn-block" style="margin-top:4px;">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    {# ── Activity Log ──────────────────────────────────────────── #}
+    <div>
+      <div class="section-title" style="margin-bottom:16px;">Activity Log</div>
+      {% if activity %}
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        {% for log in activity %}
+        <div class="activity-item">
+          <div class="activity-dot"></div>
+          <div>
+            <div style="font-size:.85rem;color:#a1a1aa;">{{ log.action }}</div>
+            {% if log.detail %}
+            <div style="font-size:.78rem;color:#52525b;margin-top:2px;">{{ log.detail }}</div>
+            {% endif %}
+            <div style="font-size:.75rem;color:#3f3f46;margin-top:2px;">{{ log.created_at[:16].replace('T',' ') }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:40px;height:40px;color:#3f3f46;margin-bottom:12px;"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <div>No activity yet</div>
+        <div style="font-size:.8rem;color:#52525b;margin-top:4px;">Start using tools to see your activity here</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

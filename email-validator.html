@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Email Validator{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Email Validator</h1>
+      <p class="page-sub">Bulk email format validation — instant, client-side</p>
+    </div>
+    <span class="badge badge-starter">STARTER</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div>
+      <div class="form-label" style="margin-bottom:8px;color:#a1a1aa;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;">Email Input</div>
+      <textarea id="emailInput" class="form-input" rows="18"
+        style="font-family:var(--mono);font-size:.82rem;resize:vertical;"
+        placeholder="Paste emails, one per line:&#10;user@example.com&#10;invalid-email&#10;another@domain.com"></textarea>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px;">
+        <button id="validateEmails" class="btn btn-primary">Validate</button>
+        <span id="emailStats" style="font-size:.8rem;color:#71717a;font-family:var(--mono);"></span>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div class="form-label" style="color:#a1a1aa;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;">Results</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-xs" onclick="copyValidEmails()">Copy Valid</button>
+        </div>
+      </div>
+      <div id="emailOutput" class="card" style="padding:16px;min-height:420px;font-family:var(--mono);font-size:.82rem;line-height:1.9;overflow-y:auto;max-height:420px;">
+        <div style="color:#3f3f46;">Results will appear here after validation…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+function copyValidEmails() {
+  const validLines = [...document.querySelectorAll('#emailOutput .result-valid')]
+    .map(el => el.textContent.replace('✔ ', '').trim());
+  navigator.clipboard.writeText(validLines.join('\n')).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Valid', 1500);
+  });
+}
+</script>
+{% endblock %}
+{% endblock %}

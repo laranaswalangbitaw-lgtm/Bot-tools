@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Plans{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Plans</h1>
+      <p class="page-sub">Choose a plan. Use your coins to activate.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:.85rem;color:#a1a1aa;">Balance:</span>
+      <span class="coin-chip">◈{{ user.coins }}</span>
+      <a href="{{ url_for('coins_page') }}" class="btn btn-ghost btn-sm">Buy Coins</a>
+    </div>
+  </div>
+
+  {% if user.plan != 'none' %}
+  <div class="card card-active-plan" style="margin-bottom:32px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="plan-active-icon">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:.95rem;color:#fff;">Active: {{ user.plan | capitalize }} Plan</div>
+        <div style="font-size:.8rem;color:#71717a;margin-top:2px;">
+          {% if user.plan == 'vip' %}Lifetime access — never expires
+          {% elif user.plan_expires_at %}Expires {{ user.plan_expires_at[:10] }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="plan-grid">
+    {% for plan in plans %}
+    <div class="plan-card {% if user.plan == plan.slug %}plan-card-active{% endif %}">
+      {% if plan.slug == 'vip' %}<div class="plan-badge-top">BEST VALUE</div>{% endif %}
+      <div class="plan-name">{{ plan.name }}</div>
+      <div class="plan-price">
+        <span class="plan-coin">◈{{ plan.price }}</span>
+        <span class="plan-period">{% if plan.duration_days %}/month{% else %}lifetime{% endif %}</span>
+      </div>
+      <div class="plan-features">
+        {% if plan.slug == 'starter' %}
+        <div class="plan-feature">✔ Combo Cleaner</div>
+        <div class="plan-feature">✔ Hash Tools</div>
+        <div class="plan-feature">✔ IP Lookup</div>
+        <div class="plan-feature">✔ Email Validator</div>
+        <div class="plan-feature">✔ Proxy Checker</div>
+        <div class="plan-feature muted">✗ Garena Checker</div>
+        <div class="plan-feature muted">✗ Advanced Tools</div>
+        {% elif plan.slug == 'professional' %}
+        <div class="plan-feature">✔ All Starter tools</div>
+        <div class="plan-feature">✔ Garena Checker</div>
+        <div class="plan-feature">✔ CODM Info</div>
+        <div class="plan-feature">✔ FreeFire Checker</div>
+        <div class="plan-feature">✔ Proxy Scraper</div>
+        <div class="plan-feature muted">✗ Bulk Proxy Tester</div>
+        <div class="plan-feature muted">✗ Account Gen</div>
+        {% elif plan.slug == 'vip' %}
+        <div class="plan-feature">✔ ALL tools unlocked</div>
+        <div class="plan-feature">✔ Bulk Proxy Tester</div>
+        <div class="plan-feature">✔ Account Generator</div>
+        <div class="plan-feature">✔ API Tester</div>
+        <div class="plan-feature">✔ Lifetime access</div>
+        <div class="plan-feature">✔ Priority support</div>
+        <div class="plan-feature">✔ No expiry, ever</div>
+        {% endif %}
+      </div>
+      <div class="plan-action">
+        {% if user.plan == plan.slug %}
+        <button class="btn btn-ghost btn-block" disabled>Current Plan</button>
+        {% elif user.coins < plan.price %}
+        <a href="{{ url_for('coins_page') }}" class="btn btn-ghost btn-block">Need ◈{{ plan.price - user.coins }} more</a>
+        {% else %}
+        <form method="POST" action="{{ url_for('buy_plan') }}" data-plan-buy="{{ plan.name }}" data-price="{{ plan.price }}">
+          <input type="hidden" name="plan_slug" value="{{ plan.slug }}">
+          <button type="submit" class="btn btn-primary btn-block">Activate for ◈{{ plan.price }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card" style="margin-top:40px;padding:28px 32px;">
+    <div style="font-weight:700;font-size:1rem;margin-bottom:16px;color:#fff;">How it works</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;">
+      <div>
+        <div style="font-size:.8rem;color:#a1a1aa;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">1. Buy Coins</div>
+        <div style="font-size:.85rem;color:#71717a;">DM the owner with your payment proof. Admin approves and adds coins to your account.</div>
+      </div>
+      <div>
+        <div style="font-size:.8rem;color:#a1a1aa;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">2. Activate Plan</div>
+        <div style="font-size:.85rem;color:#71717a;">Use your coins here to activate the plan you need. Monthly plans expire, VIP is lifetime.</div>
+      </div>
+      <div>
+        <div style="font-size:.8rem;color:#a1a1aa;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">3. Use Tools</div>
+        <div style="font-size:.85rem;color:#71717a;">Access all tools your plan unlocks from the dashboard. Upgrade anytime for more access.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

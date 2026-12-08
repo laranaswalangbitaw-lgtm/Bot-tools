@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Cosmic Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cosmic.css') }}">
+</head>
+<body class="bg-grid">
+
+<div class="auth-wrap">
+  <!-- Left: Form -->
+  <div class="auth-panel auth-panel-left">
+    <div class="auth-brand">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+        <ellipse cx="50" cy="50" rx="46" ry="18" stroke="white" stroke-width="5" fill="none" transform="rotate(-25 50 50)" opacity="0.5"/>
+        <path d="M28 25 L65 25 L50 48 L72 48 L35 78 L46 55 L25 55 Z" fill="white" opacity="0.9"/>
+        <circle cx="50" cy="50" r="4" fill="white" opacity="0.6"/>
+      </svg>
+      <div>
+        <div style="font-weight:800;font-size:1rem;letter-spacing:-.03em;color:#fff;">Cosmic Tools</div>
+        <div style="font-size:.65rem;color:#52525b;letter-spacing:.08em;text-transform:uppercase;">All In One V15</div>
+      </div>
+    </div>
+
+    <div class="auth-form-box fade-in">
+      <div class="auth-title">Sign in</div>
+      <div class="auth-subtitle">Welcome back. Enter your credentials to continue.</div>
+
+      {% if error %}
+      <div class="alert alert-error" style="margin-bottom:20px;">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('login') }}" autocomplete="on">
+        <div class="form-group">
+          <label class="form-label">Username or Email</label>
+          <input type="text" name="identifier" class="form-input" placeholder="Enter your username or email" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-input" placeholder="Enter your password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:8px;">Sign In</button>
+      </form>
+
+      <div style="text-align:center;margin-top:24px;font-size:.8rem;color:#52525b;">
+        No account? <a href="{{ url_for('register') }}" style="color:#a1a1aa;font-weight:600;">Create one</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Visual -->
+  <div class="auth-panel auth-panel-right scan-container">
+    <div class="auth-visual">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" width="90" height="90">
+        <ellipse cx="50" cy="50" rx="46" ry="18" stroke="white" stroke-width="4" fill="none" transform="rotate(-25 50 50)" opacity="0.35"/>
+        <ellipse cx="50" cy="50" rx="46" ry="18" stroke="white" stroke-width="2" fill="none" transform="rotate(-25 50 50)" opacity="0.1" style="transform-origin:50px 50px;animation:spin 8s linear infinite;"/>
+        <path d="M28 25 L65 25 L50 48 L72 48 L35 78 L46 55 L25 55 Z" fill="white" opacity="0.85"/>
+        <circle cx="50" cy="50" r="5" fill="white" opacity="0.5"/>
+      </svg>
+
+      <div class="auth-tagline">
+        <div class="auth-tagline-title">Cosmic Tools</div>
+        <div class="auth-tagline-sub">Professional dev & security toolkit</div>
+      </div>
+
+      <div class="auth-features">
+        <div class="auth-feature">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Garena multi-game account checker
+        </div>
+        <div class="auth-feature">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+          Proxy validation & scraper
+        </div>
+        <div class="auth-feature">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          Plan-based tool access control
+        </div>
+        <div class="auth-feature">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M9 9h4.5a1.5 1.5 0 010 3H9"/></svg>
+          Coin system & manual payment
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/cosmic.js') }}"></script>
+</body>
+</html>

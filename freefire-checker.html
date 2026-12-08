@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}FreeFire Checker{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">FreeFire Checker</h1>
+      <p class="page-sub">Garena FreeFire account validation — multi-region</p>
+    </div>
+    <span class="badge badge-professional">PROFESSIONAL</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start;">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="padding:24px;">
+        <label class="form-label" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;margin-bottom:8px;">Combo List (user:pass)</label>
+        <textarea id="comboInput" class="form-input" rows="10"
+          style="font-family:var(--mono);font-size:.8rem;resize:vertical;"
+          placeholder="user:pass&#10;user2:pass2"></textarea>
+      </div>
+      <div class="card" style="padding:24px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Region</label>
+            <select id="region" class="form-input">
+              <option value="ph">🇵🇭 PH</option>
+              <option value="sg">🇸🇬 SG</option>
+              <option value="id">🇮🇩 ID</option>
+              <option value="th">🇹🇭 TH</option>
+              <option value="tw">🇹🇼 TW</option>
+              <option value="vn">🇻🇳 VN</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Threads</label>
+            <select id="threads" class="form-input">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+            </select>
+          </div>
+        </div>
+        <button id="startChecker" class="btn btn-primary btn-block">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Start FreeFire Check
+        </button>
+      </div>
+      <div class="card" style="padding:20px 24px;">
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#52525b;margin-bottom:14px;">Stats</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="mini-stat"><span class="mini-stat-val line-valid" id="statValid">0</span><span class="mini-stat-label">Valid</span></div>
+          <div class="mini-stat"><span class="mini-stat-val line-invalid" id="statInvalid">0</span><span class="mini-stat-label">Invalid</span></div>
+          <div class="mini-stat"><span class="mini-stat-val" id="statClean">0</span><span class="mini-stat-label">Clean</span></div>
+          <div class="mini-stat"><span class="mini-stat-val" id="statTotal">0/0</span><span class="mini-stat-label">Progress</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="terminal-topbar">
+          <div class="terminal-dots">
+            <span style="background:#3f3f46;"></span><span style="background:#3f3f46;"></span><span style="background:#3f3f46;"></span>
+          </div>
+          <span style="font-size:.75rem;color:#52525b;font-family:var(--mono);">freefire-checker — output</span>
+          <span id="progressPct" style="font-size:.75rem;color:#a1a1aa;font-family:var(--mono);">0%</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="terminal" id="terminal" style="height:480px;">
+          <div class="line-info">[00:00:00] Ready — paste combos and press Start</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

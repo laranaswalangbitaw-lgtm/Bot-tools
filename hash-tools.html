@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Hash Tools{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Hash Tools</h1>
+      <p class="page-sub">Generate SHA-256 / SHA-1 / SHA-512 hashes client-side</p>
+    </div>
+    <span class="badge badge-starter">STARTER</span>
+  </div>
+
+  <div style="max-width:720px;">
+    <div class="card" style="padding:28px;">
+      <div class="form-group">
+        <label class="form-label">Input Text</label>
+        <textarea id="hashInput" class="form-input" rows="6"
+          style="font-family:var(--mono);font-size:.85rem;resize:vertical;"
+          placeholder="Enter text to hash…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Algorithm</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <label class="radio-opt">
+            <input type="radio" name="hashAlgoR" value="SHA-256" checked> SHA-256
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="hashAlgoR" value="SHA-1"> SHA-1
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="hashAlgoR" value="SHA-512"> SHA-512
+          </label>
+        </div>
+        <input type="hidden" id="hashAlgo" value="SHA-256">
+      </div>
+      <button id="generateHash" class="btn btn-primary">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M4 7h16M4 17h16M9 2v20M15 2v20"/></svg>
+        Generate Hash
+      </button>
+    </div>
+
+    <div class="card" style="padding:24px;margin-top:16px;" id="hashResultCard" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <label class="form-label" style="margin:0;">Output Hash</label>
+        <button class="btn btn-ghost btn-xs" data-copy="#hashOutput">Copy</button>
+      </div>
+      <input type="text" id="hashOutput" class="form-input"
+        style="font-family:var(--mono);font-size:.82rem;" readonly placeholder="Hash will appear here">
+    </div>
+
+    <div class="card" style="margin-top:16px;padding:20px 24px;">
+      <div style="font-size:.8rem;font-weight:600;color:#a1a1aa;margin-bottom:10px;">About Algorithms</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+        <div style="font-size:.8rem;color:#71717a;"><div style="color:#a1a1aa;font-weight:600;margin-bottom:4px;">SHA-256</div>256-bit output. Most common for security-sensitive operations.</div>
+        <div style="font-size:.8rem;color:#71717a;"><div style="color:#a1a1aa;font-weight:600;margin-bottom:4px;">SHA-1</div>160-bit. Legacy; not recommended for security.</div>
+        <div style="font-size:.8rem;color:#71717a;"><div style="color:#a1a1aa;font-weight:600;margin-bottom:4px;">SHA-512</div>512-bit output. Strongest of the three.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+document.querySelectorAll('input[name="hashAlgoR"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('hashAlgo').value = r.value;
+  });
+});
+document.getElementById('generateHash')?.addEventListener('click', async () => {
+  const input = document.getElementById('hashInput')?.value;
+  const algo  = document.getElementById('hashAlgo')?.value || 'SHA-256';
+  const out   = document.getElementById('hashOutput');
+  if (!input || !out) return;
+  try {
+    const enc = new TextEncoder().encode(input);
+    const buf = await crypto.subtle.digest(algo, enc);
+    out.value = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    document.getElementById('hashResultCard')?.removeAttribute('style');
+  } catch(e) { out.value = 'Error: ' + e.message; }
+});
+</script>
+{% endblock %}
+{% endblock %}
